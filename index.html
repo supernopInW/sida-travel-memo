@@ -390,11 +390,31 @@
     }
 
     .val-docno {
-      display: inline-block;
+      display: inline-flex;
+      align-items: baseline;
       margin-left: 9.06pt;
       font-size: 16.08pt;
       font-weight: 400;
       min-width: 60pt;
+      white-space: nowrap;
+    }
+
+    .docno-run {
+      display: inline-block;
+      min-width: 14pt;
+    }
+
+    .val-docno.print-prefix-only .docno-run {
+      color: #6c757d;
+      opacity: 0.75;
+      border-bottom: 0.75pt dashed #adb5bd;
+      padding: 0 2pt;
+    }
+
+    .val-docno.print-blank-all > span {
+      color: #6c757d;
+      opacity: 0.65;
+      border-bottom: 0.75pt dashed #adb5bd;
     }
 
     .date-wrap {
@@ -758,6 +778,260 @@
         background: transparent !important;
         box-shadow: none !important;
       }
+
+      .val-docno.print-prefix-only .docno-run {
+        display: none !important;
+      }
+
+      .val-docno.print-blank-all {
+        visibility: hidden !important;
+      }
+
+      .val-docno [contenteditable="true"] {
+        border: none !important;
+        opacity: 1 !important;
+        color: #000 !important;
+      }
+
+      .history-modal,
+      .toast-banner {
+        display: none !important;
+      }
+    }
+
+    /* ===== Docno Calc Box, History Modal & Toast (Screen Only) ===== */
+    .docno-input-inline {
+      display: flex;
+      gap: 4px;
+      align-items: center;
+    }
+
+    .docno-input-inline input {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .btn-mini {
+      padding: 4px 7px;
+      font-size: 11px;
+      line-height: 1.2;
+      flex-shrink: 0;
+    }
+
+    .docno-calc-box {
+      background: #f8faf9;
+      border: 1px solid #d5e3d8;
+      border-radius: 6px;
+      padding: 8px 9px;
+      margin-bottom: 8px;
+      font-size: 11.5px;
+    }
+
+    .docno-calc-summary {
+      color: #1b5e20;
+      font-weight: 600;
+      margin-bottom: 6px;
+      line-height: 1.35;
+    }
+
+    .docno-dup-warn {
+      background: #fff3cd;
+      border: 1px solid #ffecb5;
+      color: #856404;
+      border-radius: 4px;
+      padding: 4px 7px;
+      margin-bottom: 6px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .docno-dup-warn.hidden {
+      display: none;
+    }
+
+    .docno-mode-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 6px;
+    }
+
+    .docno-mode-row .mode-toggle {
+      width: 100%;
+    }
+
+    .docno-mode-row .mode-toggle button {
+      flex: 1;
+      padding: 3px 5px;
+    }
+
+    .docno-actions-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-top: 6px;
+      margin-bottom: 6px;
+    }
+
+    .docno-actions-row .btn {
+      justify-content: center;
+      font-size: 11.5px;
+      padding: 5px 6px;
+    }
+
+    .docno-autosave-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      color: #374151;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .history-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.48);
+      z-index: 2000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      font-family: 'Segoe UI', Tahoma, sans-serif;
+    }
+
+    .history-modal.hidden {
+      display: none;
+    }
+
+    .history-dialog {
+      background: #fff;
+      border-radius: 10px;
+      width: 780px;
+      max-width: 95vw;
+      max-height: 85vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.24);
+      overflow: hidden;
+    }
+
+    .history-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--ui-border);
+      background: #f8faf9;
+    }
+
+    .history-header h3 {
+      margin: 0;
+      font-size: 15px;
+      color: #1b5e20;
+    }
+
+    .history-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      padding: 10px 16px;
+      border-bottom: 1px solid #e9ecef;
+      background: #fff;
+    }
+
+    .history-toolbar input[type="text"] {
+      flex: 1;
+      min-width: 180px;
+      padding: 6px 10px;
+      border: 1px solid #ced4da;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-family: 'Segoe UI', Tahoma, sans-serif;
+    }
+
+    .history-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0 16px 14px 16px;
+    }
+
+    .history-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      margin-top: 8px;
+    }
+
+    .history-table th,
+    .history-table td {
+      padding: 8px 8px;
+      border-bottom: 1px solid #e9ecef;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .history-table th {
+      position: sticky;
+      top: 0;
+      background: #f8f9fa;
+      font-weight: 700;
+      color: #374151;
+      font-size: 12px;
+      z-index: 1;
+    }
+
+    .history-table tr.is-current {
+      background: #f0fdf4;
+    }
+
+    .history-empty {
+      text-align: center;
+      padding: 28px 12px;
+      color: #6c757d;
+      font-size: 13px;
+    }
+
+    .history-row-actions {
+      display: flex;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .btn-danger {
+      color: #b91c1c;
+      border-color: #f3c6c6;
+    }
+
+    .btn-danger:hover {
+      background: #fef2f2;
+      border-color: #ef4444;
+    }
+
+    .toast-banner {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      background: #1b5e20;
+      color: #fff;
+      padding: 9px 14px;
+      border-radius: 7px;
+      font-family: 'Segoe UI', Tahoma, sans-serif;
+      font-size: 12.5px;
+      font-weight: 600;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+      z-index: 2500;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+    }
+
+    .toast-banner.show {
+      opacity: 1;
+      transform: translateY(0);
     }
   </style>
 </head>
@@ -767,8 +1041,11 @@
   <header class="toolbar no-print">
     <div class="toolbar-left">
       <span class="toolbar-title">แบบฟอร์มบันทึกข้อความ ขออนุมัติไปราชการ</span>
-      <button type="button" class="btn btn-primary" onclick="window.print()">
+      <button type="button" class="btn btn-primary" onclick="printDocument()">
         🖨️ พิมพ์ / บันทึก PDF (A4)
+      </button>
+      <button type="button" class="btn" id="btnOpenHistory" onclick="openHistoryModal()">
+        📋 ประวัติ (<span id="historyCountBadge">0</span>)
       </button>
       <button type="button" class="btn active" id="btnToggleSidebar" onclick="toggleSidebar()">
         📝 แผงช่วยกรอก
@@ -807,13 +1084,41 @@
         </div>
         <div class="field-row">
           <div class="field-group">
-            <label>ที่</label>
-            <input type="text" data-bind="docno">
+            <label>รหัสหนังสือ (ที่)</label>
+            <input type="text" data-bind="docnoPrefix" placeholder="นม 3109/">
           </div>
           <div class="field-group">
-            <label>วันที่</label>
-            <input type="text" data-bind="date">
+            <label>เลขเข้า (คำนวณให้)</label>
+            <div class="docno-input-inline">
+              <input type="text" data-bind="docnoNumber" placeholder="เช่น 428">
+              <button type="button" class="btn btn-mini" onclick="applyNextDocNumber()" title="คำนวณเลขถัดไปจากประวัติ">คำนวณ +1</button>
+            </div>
           </div>
+        </div>
+        <div class="docno-calc-box">
+          <div class="docno-calc-summary" id="docnoCalcSummary">ยังไม่มีประวัติ • เลขเข้าถัดไป: 428</div>
+          <div class="docno-dup-warn hidden" id="docnoDupWarning">⚠️ เลขนี้มีอยู่ในประวัติแล้ว</div>
+          <div class="docno-mode-row">
+            <label style="font-size:11px; font-weight:600; color:#495057;">การพิมพ์ช่อง "ที่" ลงกระดาษ:</label>
+            <div class="mode-toggle" role="group" aria-label="โหมดพิมพ์เลขที่หนังสือ">
+              <button type="button" id="btnDocPrintPrefix" class="active" onclick="setDocnoPrintMode('prefix-only')">ไม่พิมพ์เลขเข้า</button>
+              <button type="button" id="btnDocPrintBlank" onclick="setDocnoPrintMode('blank-all')">เว้นว่างทั้งช่อง</button>
+              <button type="button" id="btnDocPrintFull" onclick="setDocnoPrintMode('full')">พิมพ์เต็ม</button>
+            </div>
+            <div class="field-hint" id="docnoPrintHint">ตอนพิมพ์จะแสดงเฉพาะ "นม 3109/" เว้นหลัง / ไว้เขียนเอง (เก็บเลข 427 ลงประวัติให้)</div>
+          </div>
+          <div class="docno-actions-row">
+            <button type="button" class="btn" onclick="saveCurrentToHistory()">💾 บันทึกประวัติ</button>
+            <button type="button" class="btn" onclick="startNewWithNextNumber()">➕ ฉบับใหม่ (+1)</button>
+          </div>
+          <label class="docno-autosave-label">
+            <input type="checkbox" id="chkAutoSavePrint" checked onchange="toggleAutoSaveOnPrint(this.checked)">
+            บันทึกประวัติอัตโนมัติเมื่อกดปุ่มพิมพ์
+          </label>
+        </div>
+        <div class="field-group">
+          <label>วันที่</label>
+          <input type="text" data-bind="date">
         </div>
         <div class="field-group">
           <label>เรื่อง</label>
@@ -962,7 +1267,7 @@
 
         <!-- Header Line 2: ที่ & วันที่ -->
         <div class="header-line-2">
-          <span class="lbl-1992">ที่</span><span class="val-docno" contenteditable="true" data-field="docno">นม 3109/427</span>
+          <span class="lbl-1992">ที่</span><span class="val-docno print-prefix-only" id="docnoPaperWrap"><span contenteditable="true" data-field="docnoPrefix">นม 3109/</span><span class="docno-run" contenteditable="true" data-field="docnoNumber" title="เลขเข้าที่คำนวณให้ (ไม่พิมพ์ออกกระดาษเมื่อเลือกโหมดเขียนเอง)">427</span></span>
           <span class="date-wrap">
             <span class="lbl-1800">วันที่</span><span class="val-date" contenteditable="true" data-field="date">25 พฤศจิกายน 2569</span>
           </span>
@@ -1088,13 +1393,53 @@
     </div>
   </main>
 
+  <!-- History Modal -->
+  <div class="history-modal no-print hidden" id="historyModal" role="dialog" aria-modal="true" aria-labelledby="historyModalTitle" onclick="if (event.target === this) closeHistoryModal()">
+    <div class="history-dialog">
+      <div class="history-header">
+        <h3 id="historyModalTitle">📋 ประวัติเลขเข้าและเอกสารที่บันทึกไว้</h3>
+        <button type="button" class="btn btn-mini" onclick="closeHistoryModal()">✕ ปิด</button>
+      </div>
+      <div class="history-toolbar">
+        <input type="text" id="historySearchInput" placeholder="ค้นหาจากเลขที่, วันที่, เรื่อง หรือผู้ขออนุมัติ..." oninput="renderHistoryTable(this.value)">
+        <button type="button" class="btn" onclick="exportHistoryCsv()">📊 ส่งออก CSV (Excel)</button>
+        <button type="button" class="btn" onclick="exportHistoryJson()">💾 ส่งออกประวัติ JSON</button>
+        <button type="button" class="btn" onclick="document.getElementById('importHistoryFile').click()">📂 นำเข้าประวัติ JSON</button>
+        <input type="file" id="importHistoryFile" accept=".json" style="display:none" onchange="importHistoryJson(event)">
+        <button type="button" class="btn btn-danger" onclick="clearAllHistory()">🗑️ ล้างประวัติ</button>
+      </div>
+      <div class="history-body">
+        <table class="history-table">
+          <thead>
+            <tr>
+              <th>เลขเข้า</th>
+              <th>วันที่เอกสาร</th>
+              <th>ผู้ขออนุมัติ</th>
+              <th>เรื่อง</th>
+              <th>บันทึกเมื่อ</th>
+              <th>จัดการ</th>
+            </tr>
+          </thead>
+          <tbody id="historyTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-banner no-print" id="toastBanner" aria-live="polite"></div>
+
   <script>
     const STORAGE_KEY = 'sida_travel_memo_v1';
+    const HISTORY_STORAGE_KEY = 'sida_travel_memo_history_v1';
 
     const DEFAULTS = {
       docTitle: 'บันทึกข้อความ',
       dept: 'สำนักงานเกษตรอำเภอสีดา จังหวัดนครราชสีมา 30430 โทร. 093 319 0733',
+      docnoPrefix: 'นม 3109/',
+      docnoNumber: '427',
       docno: 'นม 3109/427',
+      docnoPrintMode: 'prefix-only',
+      autoSaveOnPrint: true,
       date: '25 พฤศจิกายน 2569',
       subject: 'ขออนุมัติไปราชการ',
       salutation: 'ผู้ว่าราชการจังหวัดนครราชสีมา',
@@ -1137,6 +1482,531 @@
 
     let state = { ...DEFAULTS };
     let lastIsOfficerSelf = true;
+    let historyRecords = [];
+    let currentHistoryId = null;
+    let toastTimer = null;
+
+    function thaiDigitsToArabic(str) {
+      return String(str || '').replace(/[\u0E50-\u0E59]/g, ch => String(ch.charCodeAt(0) - 0x0E50));
+    }
+
+    function parseDocnoParts(docnoStr) {
+      const raw = String(docnoStr || '').trim();
+      if (!raw) return { prefix: '', number: '' };
+      const slashIdx = raw.lastIndexOf('/');
+      if (slashIdx !== -1) {
+        return {
+          prefix: raw.slice(0, slashIdx + 1),
+          number: raw.slice(slashIdx + 1).trim()
+        };
+      }
+      const match = raw.match(/^(.*?)([0-9\u0E50-\u0E59]+)$/);
+      if (match) {
+        return { prefix: match[1], number: match[2] };
+      }
+      return { prefix: raw, number: '' };
+    }
+
+    function incrementNumberString(numStr) {
+      const clean = thaiDigitsToArabic(numStr).trim();
+      if (!/^\d+$/.test(clean)) return '1';
+      const next = parseInt(clean, 10) + 1;
+      return String(next).padStart(clean.length, '0');
+    }
+
+    function getNumericValue(numStr) {
+      const clean = thaiDigitsToArabic(numStr).trim();
+      if (!/^\d+$/.test(clean)) return null;
+      return parseInt(clean, 10);
+    }
+
+    function computeDocnoStats(records, prefix, currentNumStr) {
+      const normPrefix = String(prefix || '').trim();
+      const list = Array.isArray(records) ? records : [];
+      let countForPrefix = 0;
+      let maxNum = null;
+      let maxNumStr = '';
+
+      for (const rec of list) {
+        if (String(rec.docnoPrefix || '').trim() !== normPrefix) continue;
+        const val = getNumericValue(rec.docnoNumber);
+        if (val === null) continue;
+        countForPrefix++;
+        if (maxNum === null || val > maxNum) {
+          maxNum = val;
+          maxNumStr = String(rec.docnoNumber || '').trim();
+        }
+      }
+
+      let nextNumStr = '1';
+      if (maxNum !== null) {
+        nextNumStr = incrementNumberString(maxNumStr);
+      } else if (getNumericValue(currentNumStr) !== null) {
+        nextNumStr = incrementNumberString(currentNumStr);
+      }
+
+      const curVal = getNumericValue(currentNumStr);
+      const curTrim = String(currentNumStr || '').trim();
+      const isDuplicate = list.some(rec => {
+        if (rec.id === currentHistoryId) return false;
+        if (String(rec.docnoPrefix || '').trim() !== normPrefix) return false;
+        const recVal = getNumericValue(rec.docnoNumber);
+        if (curVal !== null && recVal !== null) return curVal === recVal;
+        return curTrim !== '' && curTrim === String(rec.docnoNumber || '').trim();
+      });
+
+      return { countForPrefix, maxNum, maxNumStr, nextNumStr, isDuplicate };
+    }
+
+    function normalizeStateDocno(targetState, parsedSource) {
+      const src = parsedSource || {};
+      const hasPrefix = typeof src.docnoPrefix === 'string';
+      const hasNum = typeof src.docnoNumber === 'string';
+      if ((!hasPrefix || !hasNum) && typeof src.docno === 'string') {
+        const parts = parseDocnoParts(src.docno);
+        if (!hasPrefix) targetState.docnoPrefix = parts.prefix;
+        if (!hasNum) targetState.docnoNumber = parts.number;
+      }
+      if (typeof targetState.docnoPrefix !== 'string') targetState.docnoPrefix = DEFAULTS.docnoPrefix;
+      if (typeof targetState.docnoNumber !== 'string') targetState.docnoNumber = DEFAULTS.docnoNumber;
+      targetState.docno = (targetState.docnoPrefix || '') + (targetState.docnoNumber || '');
+
+      const validModes = ['prefix-only', 'blank-all', 'full'];
+      if (!validModes.includes(targetState.docnoPrintMode)) {
+        targetState.docnoPrintMode = 'prefix-only';
+      }
+      targetState.autoSaveOnPrint = (typeof targetState.autoSaveOnPrint === 'boolean')
+        ? targetState.autoSaveOnPrint
+        : true;
+      return targetState;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toastBanner');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.remove('show');
+      }, 2500);
+    }
+
+    function updateDocnoUI() {
+      state.docno = (state.docnoPrefix || '') + (state.docnoNumber || '');
+      const mode = ['prefix-only', 'blank-all', 'full'].includes(state.docnoPrintMode)
+        ? state.docnoPrintMode
+        : 'prefix-only';
+
+      const wrap = document.getElementById('docnoPaperWrap');
+      if (wrap) {
+        wrap.classList.remove('print-prefix-only', 'print-blank-all', 'print-full');
+        wrap.classList.add(`print-${mode}`);
+      }
+
+      const btnPrefix = document.getElementById('btnDocPrintPrefix');
+      const btnBlank = document.getElementById('btnDocPrintBlank');
+      const btnFull = document.getElementById('btnDocPrintFull');
+      if (btnPrefix) btnPrefix.classList.toggle('active', mode === 'prefix-only');
+      if (btnBlank) btnBlank.classList.toggle('active', mode === 'blank-all');
+      if (btnFull) btnFull.classList.toggle('active', mode === 'full');
+
+      const hint = document.getElementById('docnoPrintHint');
+      if (hint) {
+        const prefixShow = state.docnoPrefix || '';
+        const numShow = state.docnoNumber || '-';
+        if (mode === 'prefix-only') {
+          hint.textContent = `ตอนพิมพ์จะแสดงเฉพาะ "${prefixShow}" เว้นหลัง / ไว้เขียนเอง (เก็บเลข ${numShow} ลงประวัติให้)`;
+        } else if (mode === 'blank-all') {
+          hint.textContent = `ตอนพิมพ์จะเว้นว่างทั้งช่อง "ที่" ไว้เขียนเองทั้งหมด (เก็บเลข ${state.docno || '-'} ลงประวัติให้)`;
+        } else {
+          hint.textContent = `ตอนพิมพ์จะพิมพ์เลขเต็ม "${state.docno || '-'}" ลงในกระดาษด้วย`;
+        }
+      }
+
+      const stats = computeDocnoStats(historyRecords, state.docnoPrefix, state.docnoNumber);
+      const summaryEl = document.getElementById('docnoCalcSummary');
+      if (summaryEl) {
+        if (stats.maxNum !== null) {
+          summaryEl.textContent = `ล่าสุดในประวัติ: ${stats.maxNumStr} • เลขเข้าถัดไป: ${stats.nextNumStr}`;
+        } else {
+          summaryEl.textContent = `ยังไม่มีประวัติ • เลขถัดไปจากค่าปัจจุบัน: ${stats.nextNumStr}`;
+        }
+      }
+
+      const dupEl = document.getElementById('docnoDupWarning');
+      if (dupEl) {
+        dupEl.classList.toggle('hidden', !stats.isDuplicate);
+      }
+
+      const chkAuto = document.getElementById('chkAutoSavePrint');
+      if (chkAuto) {
+        chkAuto.checked = !!state.autoSaveOnPrint;
+      }
+
+      const badge = document.getElementById('historyCountBadge');
+      if (badge) {
+        badge.textContent = String(historyRecords.length);
+      }
+    }
+
+    function setDocnoPrintMode(mode) {
+      state.docnoPrintMode = ['prefix-only', 'blank-all', 'full'].includes(mode) ? mode : 'prefix-only';
+      updateDocnoUI();
+      saveState();
+    }
+
+    function toggleAutoSaveOnPrint(checked) {
+      state.autoSaveOnPrint = !!checked;
+      saveState();
+    }
+
+    function applyNextDocNumber() {
+      const stats = computeDocnoStats(historyRecords, state.docnoPrefix, state.docnoNumber);
+      state.docnoNumber = stats.nextNumStr;
+      state.docno = (state.docnoPrefix || '') + state.docnoNumber;
+      currentHistoryId = null;
+
+      const paperEl = document.querySelector('[data-field="docnoNumber"]');
+      if (paperEl) paperEl.textContent = state.docnoNumber;
+      const sb = document.querySelector('[data-bind="docnoNumber"]');
+      if (sb) sb.value = state.docnoNumber;
+
+      updateDocnoUI();
+      saveState();
+      showToast(`คำนวณเลขเข้าถัดไป: ${state.docno}`);
+    }
+
+    function startNewWithNextNumber() {
+      const stats = computeDocnoStats(historyRecords, state.docnoPrefix, state.docnoNumber);
+      const curVal = getNumericValue(state.docnoNumber);
+      let nextStr = stats.nextNumStr;
+      if (curVal !== null && (stats.maxNum === null || curVal > stats.maxNum)) {
+        nextStr = incrementNumberString(state.docnoNumber);
+      }
+      state.docnoNumber = nextStr;
+      state.docno = (state.docnoPrefix || '') + state.docnoNumber;
+      currentHistoryId = null;
+
+      syncPaperFromState();
+      syncSidebarFromState();
+      saveState();
+      showToast(`เริ่มฉบับใหม่ เลขเข้า ${state.docno}`);
+    }
+
+    function loadHistory() {
+      try {
+        const raw = localStorage.getItem(HISTORY_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          historyRecords = Array.isArray(parsed) ? parsed : [];
+        } else {
+          historyRecords = [];
+        }
+      } catch (e) {
+        historyRecords = [];
+      }
+    }
+
+    function persistHistory() {
+      try {
+        localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(historyRecords));
+      } catch (e) {}
+    }
+
+    function saveCurrentToHistory(options = {}) {
+      const paperMain = document.querySelector('[data-field="mainBody"]');
+      const mainText = (typeof state.mainBodyText === 'string')
+        ? state.mainBodyText
+        : (paperMain ? extractEditableText(paperMain) : '');
+      const snapshot = normalizeStateDocno({ ...state, mainBodyText: mainText }, state);
+      const nowIso = new Date().toISOString();
+
+      const existingIdx = currentHistoryId
+        ? historyRecords.findIndex(r => r.id === currentHistoryId)
+        : -1;
+
+      if (
+        existingIdx !== -1 &&
+        String(historyRecords[existingIdx].docnoPrefix || '') === String(snapshot.docnoPrefix || '') &&
+        String(historyRecords[existingIdx].docnoNumber || '') === String(snapshot.docnoNumber || '')
+      ) {
+        historyRecords[existingIdx] = {
+          ...historyRecords[existingIdx],
+          docno: snapshot.docno,
+          docnoPrefix: snapshot.docnoPrefix,
+          docnoNumber: snapshot.docnoNumber,
+          date: snapshot.date || '',
+          subject: snapshot.subject || '',
+          applicantName: snapshot.applicantName || '',
+          applicantRole: snapshot.applicantRole || '',
+          updatedAt: nowIso,
+          snapshot
+        };
+      } else {
+        const newRec = {
+          id: 'rec_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          docno: snapshot.docno,
+          docnoPrefix: snapshot.docnoPrefix,
+          docnoNumber: snapshot.docnoNumber,
+          date: snapshot.date || '',
+          subject: snapshot.subject || '',
+          applicantName: snapshot.applicantName || '',
+          applicantRole: snapshot.applicantRole || '',
+          createdAt: nowIso,
+          updatedAt: nowIso,
+          snapshot
+        };
+        historyRecords.unshift(newRec);
+        currentHistoryId = newRec.id;
+      }
+
+      persistHistory();
+      updateDocnoUI();
+      const modal = document.getElementById('historyModal');
+      if (modal && !modal.classList.contains('hidden')) {
+        const searchInp = document.getElementById('historySearchInput');
+        renderHistoryTable(searchInp ? searchInp.value : '');
+      }
+      if (!options.silent) {
+        showToast(`บันทึกประวัติเลขเข้า ${snapshot.docno || '-'} แล้ว`);
+      }
+    }
+
+    function printDocument() {
+      if (state.autoSaveOnPrint) {
+        saveCurrentToHistory({ silent: true });
+      }
+      if (state.mainBodyMode === 'justify') {
+        applyThaiJustify();
+      }
+      window.print();
+    }
+
+    function formatThaiDateTime(isoStr) {
+      if (!isoStr) return '-';
+      const d = new Date(isoStr);
+      if (isNaN(d.getTime())) return '-';
+      try {
+        return d.toLocaleString('th-TH', {
+          year: 'numeric',
+          month: 'short',
+          day: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit'
+        });
+      } catch (e) {
+        return isoStr;
+      }
+    }
+
+    function renderHistoryTable(filterText) {
+      const tbody = document.getElementById('historyTableBody');
+      if (!tbody) return;
+      const q = String(filterText || '').trim().toLowerCase();
+      const filtered = historyRecords.filter(rec => {
+        if (!q) return true;
+        const hay = [
+          rec.docno,
+          rec.docnoPrefix,
+          rec.docnoNumber,
+          rec.date,
+          rec.subject,
+          rec.applicantName,
+          rec.applicantRole
+        ].join(' ').toLowerCase();
+        return hay.includes(q);
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="history-empty">${
+          historyRecords.length === 0
+            ? 'ยังไม่มีประวัติที่บันทึกไว้ กด "💾 บันทึกประวัติ" หรือสั่งพิมพ์เพื่อบันทึกอัตโนมัติ'
+            : 'ไม่พบรายการที่ตรงกับคำค้นหา'
+        }</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(rec => {
+        const isCur = rec.id === currentHistoryId;
+        const docLabel = escapeHtmlPlain(rec.docno || ((rec.docnoPrefix || '') + (rec.docnoNumber || '')) || '-');
+        const dateLabel = escapeHtmlPlain(rec.date || '-');
+        const applicantLabel = escapeHtmlPlain(rec.applicantName || '-');
+        const subjectLabel = escapeHtmlPlain(rec.subject || '-');
+        const timeLabel = escapeHtmlPlain(formatThaiDateTime(rec.updatedAt || rec.createdAt));
+        const idAttr = escapeAttr(rec.id);
+        return `<tr class="${isCur ? 'is-current' : ''}">
+          <td><strong>${docLabel}</strong>${isCur ? ' <span style="color:#1b5e20;font-size:11px;">(กำลังเปิด)</span>' : ''}</td>
+          <td>${dateLabel}</td>
+          <td>${applicantLabel}</td>
+          <td>${subjectLabel}</td>
+          <td style="white-space:nowrap;">${timeLabel}</td>
+          <td>
+            <div class="history-row-actions">
+              <button type="button" class="btn btn-mini" onclick="loadHistoryRecord('${idAttr}')">โหลด</button>
+              <button type="button" class="btn btn-mini btn-danger" onclick="deleteHistoryRecord('${idAttr}')">ลบ</button>
+            </div>
+          </td>
+        </tr>`;
+      }).join('');
+    }
+
+    function openHistoryModal() {
+      const modal = document.getElementById('historyModal');
+      if (!modal) return;
+      modal.classList.remove('hidden');
+      const searchInp = document.getElementById('historySearchInput');
+      if (searchInp) searchInp.value = '';
+      renderHistoryTable('');
+    }
+
+    function closeHistoryModal() {
+      const modal = document.getElementById('historyModal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+    }
+
+    function loadHistoryRecord(id) {
+      const rec = historyRecords.find(r => r.id === id);
+      if (!rec) return;
+      const src = rec.snapshot ? { ...rec.snapshot } : {
+        docno: rec.docno,
+        docnoPrefix: rec.docnoPrefix,
+        docnoNumber: rec.docnoNumber,
+        date: rec.date,
+        subject: rec.subject,
+        applicantName: rec.applicantName,
+        applicantRole: rec.applicantRole
+      };
+      state = normalizeStateDocno({ ...DEFAULTS, ...src }, src);
+      state.mainBodyMode = (state.mainBodyMode === 'manual') ? 'manual' : 'justify';
+      if (typeof src.mainBodyText !== 'string') {
+        delete state.mainBodyText;
+      }
+      lastIsOfficerSelf = isDistrictAgriOfficer(state.applicantName, state.applicantRole);
+      currentHistoryId = rec.id;
+
+      syncPaperFromState();
+      runInitialJustify();
+      syncSidebarFromState();
+      saveState();
+      closeHistoryModal();
+      showToast(`โหลดประวัติเลขเข้า ${state.docno || '-'} แล้ว`);
+    }
+
+    function deleteHistoryRecord(id) {
+      const rec = historyRecords.find(r => r.id === id);
+      if (!rec) return;
+      if (typeof confirm === 'function' && !confirm(`ต้องการลบประวัติเลขเข้า "${rec.docno || '-'}" หรือไม่?`)) {
+        return;
+      }
+      historyRecords = historyRecords.filter(r => r.id !== id);
+      if (currentHistoryId === id) {
+        currentHistoryId = null;
+      }
+      persistHistory();
+      const searchInp = document.getElementById('historySearchInput');
+      renderHistoryTable(searchInp ? searchInp.value : '');
+      updateDocnoUI();
+      showToast('ลบรายการประวัติแล้ว');
+    }
+
+    function clearAllHistory() {
+      if (historyRecords.length === 0) return;
+      if (typeof confirm === 'function' && !confirm(`ต้องการล้างประวัติทั้งหมด ${historyRecords.length} รายการหรือไม่?`)) {
+        return;
+      }
+      historyRecords = [];
+      currentHistoryId = null;
+      persistHistory();
+      renderHistoryTable('');
+      updateDocnoUI();
+      showToast('ล้างประวัติทั้งหมดแล้ว');
+    }
+
+    function csvCell(val) {
+      const s = String(val === undefined || val === null ? '' : val).replace(/\r\n/g, ' ').replace(/\n/g, ' ');
+      return `"${s.replace(/"/g, '""')}"`;
+    }
+
+    function exportHistoryCsv() {
+      if (historyRecords.length === 0) {
+        showToast('ยังไม่มีประวัติสำหรับส่งออก');
+        return;
+      }
+      const headers = ['ลำดับ', 'รหัสหนังสือ', 'เลขเข้า', 'เลขหนังสือเต็ม', 'วันที่ในเอกสาร', 'เรื่อง', 'ผู้ขออนุมัติ', 'ตำแหน่ง', 'บันทึกเมื่อ'];
+      const rows = historyRecords.map((rec, idx) => [
+        idx + 1,
+        rec.docnoPrefix || '',
+        rec.docnoNumber || '',
+        rec.docno || '',
+        rec.date || '',
+        rec.subject || '',
+        rec.applicantName || '',
+        rec.applicantRole || '',
+        formatThaiDateTime(rec.updatedAt || rec.createdAt)
+      ].map(csvCell).join(','));
+      const csvContent = '\uFEFF' + [headers.map(csvCell).join(','), ...rows].join('\r\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `ประวัติเลขเข้า_ไปราชการ_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function exportHistoryJson() {
+      const blob = new Blob([JSON.stringify(historyRecords, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `ประวัติเลขเข้า_ไปราชการ_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importHistoryJson(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const list = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.records) ? parsed.records : null);
+          if (!list) throw new Error('Invalid format');
+          const valid = list.filter(item => item && typeof item === 'object' && (item.snapshot || item.docno || item.docnoNumber));
+          const existingIds = new Set(historyRecords.map(r => r.id));
+          let added = 0;
+          valid.forEach(item => {
+            const parts = (!item.docnoPrefix && !item.docnoNumber && item.docno)
+              ? parseDocnoParts(item.docno)
+              : { prefix: item.docnoPrefix || '', number: item.docnoNumber || '' };
+            const normItem = {
+              ...item,
+              id: item.id || ('rec_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
+              docnoPrefix: parts.prefix,
+              docnoNumber: parts.number,
+              docno: item.docno || (parts.prefix + parts.number)
+            };
+            if (!existingIds.has(normItem.id)) {
+              historyRecords.push(normItem);
+              existingIds.add(normItem.id);
+              added++;
+            }
+          });
+          persistHistory();
+          const searchInp = document.getElementById('historySearchInput');
+          renderHistoryTable(searchInp ? searchInp.value : '');
+          updateDocnoUI();
+          showToast(`นำเข้าประวัติเพิ่ม ${added} รายการแล้ว`);
+        } catch (err) {
+          alert('ไฟล์ JSON ประวัติไม่ถูกต้อง');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
 
     function isDistrictAgriOfficer(name, role) {
       const n = (name || '').trim();
@@ -1678,6 +2548,7 @@
       updateMainBodyModeUI();
       updateIntroUseSpacing();
       renderCheckboxes();
+      updateDocnoUI();
     }
 
     function syncSidebarFromState() {
@@ -1815,6 +2686,9 @@
           if (key === 'introUse') {
             updateIntroUseSpacing();
           }
+          if (key === 'docnoPrefix' || key === 'docnoNumber') {
+            updateDocnoUI();
+          }
           if (key === 'applicantName' || key === 'applicantRole') {
             maybeAutoSwitchSupervisor();
           }
@@ -1896,6 +2770,9 @@
               if (!inp.value && paperEl.classList.contains('dot-fill')) paperEl.innerHTML = '';
             }
             if (key === 'introUse') updateIntroUseSpacing();
+            if (key === 'docnoPrefix' || key === 'docnoNumber') {
+              updateDocnoUI();
+            }
             if (key === 'applicantName' || key === 'applicantRole') {
               maybeAutoSwitchSupervisor();
             }
@@ -1907,6 +2784,12 @@
       window.addEventListener('beforeprint', () => {
         if (state.mainBodyMode === 'justify') {
           applyThaiJustify();
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeHistoryModal();
         }
       });
     }
@@ -1922,7 +2805,7 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          state = { ...DEFAULTS, ...parsed };
+          state = normalizeStateDocno({ ...DEFAULTS, ...parsed }, parsed);
           state.mainBodyMode = (state.mainBodyMode === 'manual') ? 'manual' : 'justify';
           if (typeof parsed.mainBodyText !== 'string') {
             delete state.mainBodyText;
@@ -1935,20 +2818,23 @@
             state.supervisorRole = 'เกษตรอำเภอสีดา';
           }
         } else {
+          state = normalizeStateDocno({ ...DEFAULTS }, DEFAULTS);
           lastIsOfficerSelf = isDistrictAgriOfficer(state.applicantName, state.applicantRole);
         }
       } catch (e) {
-        state = { ...DEFAULTS };
+        state = normalizeStateDocno({ ...DEFAULTS }, DEFAULTS);
         lastIsOfficerSelf = true;
       }
     }
 
     function resetDefaults() {
-      state = { ...DEFAULTS };
+      state = normalizeStateDocno({ ...DEFAULTS }, DEFAULTS);
       lastIsOfficerSelf = true;
+      currentHistoryId = null;
       localStorage.removeItem(STORAGE_KEY);
       syncPaperFromState();
       syncSidebarFromState();
+      updateDocnoUI();
     }
 
     function toggleSidebar() {
@@ -1986,12 +2872,13 @@
       reader.onload = (e) => {
         try {
           const parsed = JSON.parse(e.target.result);
-          state = { ...DEFAULTS, ...parsed };
+          state = normalizeStateDocno({ ...DEFAULTS, ...parsed }, parsed);
           state.mainBodyMode = (state.mainBodyMode === 'manual') ? 'manual' : 'justify';
           if (typeof parsed.mainBodyText !== 'string') {
             delete state.mainBodyText;
           }
           lastIsOfficerSelf = isDistrictAgriOfficer(state.applicantName, state.applicantRole);
+          currentHistoryId = null;
           syncPaperFromState();
           runInitialJustify();
           syncSidebarFromState();
@@ -2004,12 +2891,13 @@
       event.target.value = '';
     }
 
+    loadHistory();
     loadState();
     syncPaperFromState();
     syncSidebarFromState();
     bindEvents();
 
-    const runInitialJustify = () => {
+    function runInitialJustify() {
       updateMainBodyModeUI();
       if (state.mainBodyMode !== 'justify') return;
       const paperEl = document.querySelector('[data-field="mainBody"]');
