@@ -222,6 +222,43 @@
       box-shadow: 0 0 0 2px rgba(46, 125, 50, 0.15);
     }
 
+    .mode-toggle {
+      display: inline-flex;
+      border: 1px solid var(--ui-border);
+      border-radius: 5px;
+      overflow: hidden;
+      background: #f6f8fa;
+    }
+
+    .mode-toggle button {
+      border: none;
+      background: transparent;
+      color: #495057;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      cursor: pointer;
+      font-family: 'Segoe UI', Tahoma, sans-serif;
+      white-space: nowrap;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .mode-toggle button + button {
+      border-left: 1px solid var(--ui-border);
+    }
+
+    .mode-toggle button.active {
+      background: var(--ui-primary);
+      color: #fff;
+    }
+
+    .field-hint {
+      font-size: 11px;
+      color: #6c757d;
+      margin-top: 3px;
+      line-height: 1.35;
+    }
+
     .radio-list {
       display: flex;
       flex-direction: column;
@@ -286,6 +323,14 @@
     [contenteditable="true"]:focus {
       background: rgba(13, 110, 253, 0.12);
       box-shadow: inset 0 0 0 0.75pt rgba(13, 110, 253, 0.55);
+    }
+
+    [contenteditable="true"]:not([data-field="mainBody"]):not([data-field="introUse"]) {
+      white-space: pre;
+    }
+
+    [data-field="introUse"] {
+      white-space: pre-wrap;
     }
 
     /* ===== Exact Header Elements ===== */
@@ -413,7 +458,14 @@
       text-align: justify;
       text-justify: inter-word;
       word-wrap: break-word;
+      white-space: pre-wrap;
       line-height: 18.106pt;
+    }
+
+    .main-para.mode-manual {
+      text-align: left;
+      text-justify: auto;
+      white-space: pre-wrap;
     }
 
     .comma-sm {
@@ -776,11 +828,16 @@
       <div class="form-section">
         <div class="form-section-title">เนื้อหาการไปราชการ</div>
         <div class="field-group">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:3px;">
-            <label style="margin:0;">ข้อความเนื้อหาหลัก (แก้ได้ทั้งหมด)</label>
-            <button type="button" class="btn" style="font-size:11px; padding:2px 7px;" onclick="justifyMainBodyNow()">จัดเต็มบรรทัด</button>
+          <label style="margin-bottom:4px;">ข้อความเนื้อหาหลัก (แก้ได้ทั้งหมด)</label>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:4px; flex-wrap:wrap;">
+            <div class="mode-toggle" role="group" aria-label="โหมดจัดบรรทัดเนื้อหาหลัก">
+              <button type="button" id="btnModeJustify" class="active" onclick="setMainBodyMode('justify')">จัดเต็มบรรทัด</button>
+              <button type="button" id="btnModeManual" onclick="setMainBodyMode('manual')">ปรับเองอิสระ</button>
+            </div>
+            <button type="button" class="btn" style="font-size:11px; padding:2px 7px;" onclick="justifyMainBodyNow()" title="จัดชิดขอบขวาตอนนี้ 1 ครั้ง">จัดใหม่</button>
           </div>
           <textarea data-bind="mainBody" rows="7"></textarea>
+          <div class="field-hint" id="mainBodyModeHint">กด Enter ขึ้นบรรทัดใหม่หรือเคาะเว้นวรรคได้ตามใจ ระบบจะจัดขอบขวาให้โดยไม่ดึงคำกลับ</div>
         </div>
         <div class="field-group">
           <label>ข้อความนำก่อนเลือกพาหนะ</label>
@@ -1041,6 +1098,7 @@
       date: '25 พฤศจิกายน 2569',
       subject: 'ขออนุมัติไปราชการ',
       salutation: 'ผู้ว่าราชการจังหวัดนครราชสีมา',
+      mainBodyMode: 'justify',
       mainBodyHTML: [
         '<span style="letter-spacing:-0.27pt">ข้าพเจ้า นางอรอนงค์ สูญกลาง ตำแหน่ง เกษตรอำเภอสีดา พร้อมด้วย นางสาวหนึ่งนภา ปัจจัยโย</span> ',
         '<span style="letter-spacing:0pt">ตำแหน่งเจ้าพนักงานธุรการ ขออนุมัติไปราชการที่</span> <span style="letter-spacing:-0.50pt">หมู่ที่ 1-11 ตำบลสีดา หมู่ที่ 1-10 ตำบลโพนทอง หมู่ที่ 1-10</span> ',
@@ -1166,31 +1224,53 @@
         } else if (node.nodeType === Node.ELEMENT_NODE) {
           const tag = node.tagName;
           if (tag === 'BR') {
-            out += ' ';
+            if (node.dataset && node.dataset.sentinel === '1') return;
+            if (node.dataset && node.dataset.autoWrap === '1') {
+              out += (node.dataset.sep !== undefined ? node.dataset.sep : '');
+              return;
+            }
+            out += '\n';
             return;
           }
           const isBlock = tag === 'DIV' || tag === 'P';
-          if (isBlock && out && !out.endsWith(' ')) out += ' ';
+          if (isBlock && out && !out.endsWith('\n')) out += '\n';
           node.childNodes.forEach(walk);
-          if (isBlock && out && !out.endsWith(' ')) out += ' ';
         }
       }
       walk(el);
-      return out.replace(/\r?\n/g, ' ').replace(/\u00a0/g, ' ').replace(/ {3,}/g, ' ').trim();
+      return out.replace(/\r\n/g, '\n').replace(/\r/g, '\n').replace(/\u00a0/g, ' ');
     }
 
-    const DEFAULT_MAIN_PLAIN = (() => {
+    const DEFAULT_MAIN_RAW = (() => {
       const tmp = document.createElement('div');
       tmp.innerHTML = DEFAULTS.mainBodyHTML;
-      return tmp.textContent.replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim();
+      return extractEditableText(tmp);
     })();
 
-    function escapeHtml(str) {
+    function escapeHtmlPlain(str) {
       return str
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/  /g, ' &nbsp;');
+        .replace(/>/g, '&gt;');
+    }
+
+    function escapeAttr(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function plainTextToEditableHTML(text) {
+      const normalized = (text || '').replace(/\r\n/g, '\n').replace(/\r/g, '\n').replace(/\u00a0/g, ' ');
+      if (!normalized) return '';
+      const lines = normalized.split('\n');
+      let html = lines.map(line => escapeHtmlPlain(line)).join('<br data-hard-break="1">');
+      if (normalized.endsWith('\n')) {
+        html += '<br data-sentinel="1">';
+      }
+      return html;
     }
 
     function countThaiBaseChars(str) {
@@ -1207,28 +1287,58 @@
       } else {
         rawTokens = text.split(/(\s+)/);
       }
+      // Join numeric ranges/codes like 1-11, 1.5 and prefixes ใน/ถึง + วันที่
+      const pre = [];
+      for (let i = 0; i < rawTokens.length; i++) {
+        const tk = rawTokens[i];
+        if (!tk) continue;
+        if (
+          pre.length > 0 &&
+          /^[-./]$/.test(tk) &&
+          /^[0-9๐-๙]+(?:[-./][0-9๐-๙]+)*$/.test(pre[pre.length - 1]) &&
+          i + 1 < rawTokens.length &&
+          /^[0-9๐-๙]+$/.test(rawTokens[i + 1])
+        ) {
+          pre[pre.length - 1] += tk + rawTokens[i + 1];
+          i++;
+        } else if (tk === 'หมู่' && i + 1 < rawTokens.length && rawTokens[i + 1] === 'ที่') {
+          pre.push('หมู่ที่');
+          i++;
+        } else if (tk === 'วัน' && i + 1 < rawTokens.length && rawTokens[i + 1] === 'ที่') {
+          pre.push('วันที่');
+          i++;
+        } else if ((tk === 'ใน' || tk === 'ถึง') && i + 2 < rawTokens.length && rawTokens[i + 1] === 'วัน' && rawTokens[i + 2] === 'ที่') {
+          pre.push(tk + 'วันที่');
+          i += 2;
+        } else if ((tk === 'ใน' || tk === 'ถึง') && i + 1 < rawTokens.length && rawTokens[i + 1] === 'วันที่') {
+          pre.push(tk + 'วันที่');
+          i++;
+        } else {
+          pre.push(tk);
+        }
+      }
       // Attach trailing punctuation (comma, period, closing paren, ๆ) to previous token,
       // and keep Thai person-name prefixes (นาย/นาง/นางสาว) joined with the entire name up to the next space.
       const tokens = [];
-      for (let i = 0; i < rawTokens.length; i++) {
-        const tk = rawTokens[i];
+      for (let i = 0; i < pre.length; i++) {
+        const tk = pre[i];
         if (!tk) continue;
         if (tokens.length > 0 && /^[,.\)\]\u0E46\u0E2F!?]+$/.test(tk) && !/^\s+$/.test(tokens[tokens.length - 1])) {
           tokens[tokens.length - 1] += tk;
         } else if (tokens.length > 0 && /^\s+$/.test(tk) && /^\s+$/.test(tokens[tokens.length - 1])) {
           tokens[tokens.length - 1] += tk;
-        } else if (/^(นาย|นาง|นางสาว)$/.test(tk)) {
+        } else if (/^(นาย|นาง|นางสาว|น\.ส\.)$/.test(tk)) {
           let combined = tk;
-          while (i + 1 < rawTokens.length && !/^\s+$/.test(rawTokens[i + 1])) {
+          while (i + 1 < pre.length && !/^\s+$/.test(pre[i + 1])) {
             i++;
-            combined += rawTokens[i];
+            combined += pre[i];
           }
           tokens.push(combined);
         } else {
           tokens.push(tk);
         }
       }
-      // Merge standalone '(' with following non-space token
+      // Merge standalone '(' or '[' with following non-space token
       const merged = [];
       for (let i = 0; i < tokens.length; i++) {
         if ((tokens[i] === '(' || tokens[i] === '[') && i + 1 < tokens.length && !/^\s+$/.test(tokens[i + 1])) {
@@ -1238,7 +1348,99 @@
           merged.push(tokens[i]);
         }
       }
-      return merged;
+      // Keep Thai administrative names & date/count phrases together when separated by NO space or a SINGLE ' '
+      const out = [];
+      const THAI_MONTH_RE = /^(มกราคม|กุมภาพันธ์|มีนาคม|เมษายน|พฤษภาคม|มิถุนายน|กรกฎาคม|สิงหาคม|กันยายน|ตุลาคม|พฤศจิกายน|ธันวาคม)$/;
+      const STOP_ADMIN_RE = /^(และ|หรือ|เพื่อ|ตาม|ใน|ซึ่ง|ที่|ถึง|ตั้งแต่|รวม|หมู่ที่)$/;
+      const UNIT_RE = /^(วัน|คน|แห่ง|ราย|ครั้ง|ลิตร|บาท|กิโลเมตร|กม\.)[,.\)\]\u0E46\u0E2F!?]*$/;
+
+      for (let i = 0; i < merged.length; i++) {
+        const tk = merged[i];
+        if (/^(ตำบล|อำเภอ|จังหวัด)$/.test(tk)) {
+          let combined = tk;
+          while (
+            i + 1 < merged.length &&
+            !/^\s+$/.test(merged[i + 1]) &&
+            !STOP_ADMIN_RE.test(merged[i + 1]) &&
+            combined.length + merged[i + 1].length <= 24 &&
+            /^[\u0E00-\u0E7F,.\)\]]+$/.test(merged[i + 1])
+          ) {
+            i++;
+            combined += merged[i];
+          }
+          out.push(combined);
+          continue;
+        }
+        if (
+          tk === 'รวม' &&
+          i + 4 < merged.length &&
+          merged[i + 1] === ' ' &&
+          /^[0-9๐-๙]+(?:[.,-][0-9๐-๙]+)*$/.test(merged[i + 2]) &&
+          merged[i + 3] === ' ' &&
+          UNIT_RE.test(merged[i + 4])
+        ) {
+          const combined = tk + ' ' + merged[i + 2] + ' ' + merged[i + 4];
+          if (combined.length <= 24) {
+            out.push(combined);
+            i += 4;
+            continue;
+          }
+        }
+        if (
+          tk === 'หมู่ที่' &&
+          i + 2 < merged.length &&
+          merged[i + 1] === ' ' &&
+          /^[0-9๐-๙]+(?:-[0-9๐-๙]+)?[,.\)\]]*$/.test(merged[i + 2])
+        ) {
+          const combined = tk + ' ' + merged[i + 2];
+          if (combined.length <= 24) {
+            out.push(combined);
+            i += 2;
+            continue;
+          }
+        }
+        if (
+          /^(ในวันที่|วันที่|ถึงวันที่)$/.test(tk) &&
+          i + 2 < merged.length &&
+          merged[i + 1] === ' ' &&
+          /^[0-9๐-๙]+[,.\)\]]*$/.test(merged[i + 2])
+        ) {
+          const combined = tk + ' ' + merged[i + 2];
+          if (combined.length <= 24) {
+            out.push(combined);
+            i += 2;
+            continue;
+          }
+        }
+        if (
+          THAI_MONTH_RE.test(tk) &&
+          i + 2 < merged.length &&
+          merged[i + 1] === ' ' &&
+          /^[0-9๐-๙]{4}[,.\)\]]*$/.test(merged[i + 2])
+        ) {
+          const combined = tk + ' ' + merged[i + 2];
+          if (combined.length <= 24) {
+            out.push(combined);
+            i += 2;
+            continue;
+          }
+        }
+        if (
+          /^[0-9๐-๙]+(?:[.,-][0-9๐-๙]+)*$/.test(tk) &&
+          i + 2 < merged.length &&
+          merged[i + 1] === ' ' &&
+          UNIT_RE.test(merged[i + 2])
+        ) {
+          const combined = tk + ' ' + merged[i + 2];
+          if (combined.length <= 24) {
+            out.push(combined);
+            i += 2;
+            continue;
+          }
+        }
+        out.push(tk);
+      }
+      return out;
     }
 
     function applyThaiJustify(rawTextOverride) {
@@ -1246,8 +1448,10 @@
       if (!paperEl) return;
 
       const rawText = (typeof rawTextOverride === 'string')
-        ? rawTextOverride.replace(/\r?\n/g, ' ').replace(/\u00a0/g, ' ').replace(/ {3,}/g, ' ').trim()
+        ? rawTextOverride.replace(/\r\n/g, '\n').replace(/\r/g, '\n').replace(/\u00a0/g, ' ')
         : extractEditableText(paperEl);
+
+      state.mainBodyText = rawText;
 
       if (!rawText) {
         state.mainBodyHTML = '';
@@ -1255,7 +1459,7 @@
         return;
       }
 
-      if (rawText.replace(/\s+/g, ' ').trim() === DEFAULT_MAIN_PLAIN) {
+      if (rawText === DEFAULT_MAIN_RAW) {
         state.mainBodyHTML = DEFAULTS.mainBodyHTML;
         if (paperEl.innerHTML !== state.mainBodyHTML) {
           paperEl.innerHTML = state.mainBodyHTML;
@@ -1284,82 +1488,174 @@
         return measureEl.getBoundingClientRect().width;
       };
 
-      const tokens = tokenizeThaiWords(rawText);
-      const lines = [];
-      let cur = '';
-      let lineIdx = 0;
+      const paragraphs = rawText.split('\n');
+      const paraHtmlParts = [];
+      let globalLineIdx = 0;
 
-      for (let i = 0; i < tokens.length; i++) {
-        const tk = tokens[i];
-        const maxPx = (lineIdx === 0) ? line1MaxPx : lineMaxPx;
-
-        if (!cur && /^\s+$/.test(tk)) continue;
-
-        const cand = cur + tk;
-        if (/^\s+$/.test(tk)) {
-          cur = cand;
+      for (let pIdx = 0; pIdx < paragraphs.length; pIdx++) {
+        const paraText = paragraphs[pIdx];
+        if (paraText === '') {
+          paraHtmlParts.push('');
+          globalLineIdx++;
           continue;
         }
 
-        const wPx = measure(cand, 0);
-        if (wPx <= maxPx - 0.5 * pxPerPt) {
-          cur = cand;
-        } else {
-          // Word-style slight-squeeze lookahead (up to ~9pt overflow if base chars allow <= -0.32pt)
-          const overflowPt = (wPx - maxPx) / pxPerPt;
-          const baseChars = Math.max(1, countThaiBaseChars(cand) - 1);
-          const reqLs = -((overflowPt + 0.8) / baseChars);
-          if (cur && overflowPt <= 9.5 && reqLs >= -0.32 && measure(cand, reqLs) <= maxPx - 0.5 * pxPerPt) {
+        const tokens = tokenizeThaiWords(paraText);
+        const visualLines = [];
+        let cur = '';
+        let isFirstLineOfPara = true;
+
+        for (let i = 0; i < tokens.length; i++) {
+          const tk = tokens[i];
+          const maxPx = (globalLineIdx === 0) ? line1MaxPx : lineMaxPx;
+
+          if (!cur && /^\s+$/.test(tk)) {
+            if (isFirstLineOfPara) {
+              cur = tk;
+            }
+            continue;
+          }
+
+          const cand = cur + tk;
+          if (/^\s+$/.test(tk)) {
+            cur = cand;
+            continue;
+          }
+
+          const wPx = measure(cand, 0);
+          if (wPx <= maxPx - 0.5 * pxPerPt) {
             cur = cand;
           } else {
-            if (cur.trim()) {
-              lines.push(cur.replace(/\s+$/, ''));
-              lineIdx++;
-              cur = tk.replace(/^\s+/, '');
+            const overflowPt = (wPx - maxPx) / pxPerPt;
+            const baseChars = Math.max(1, countThaiBaseChars(cand) - 1);
+            const reqLs = -((overflowPt + 0.8) / baseChars);
+            if (
+              cur &&
+              !/ {2,}/.test(cur) &&
+              overflowPt <= 9.5 &&
+              reqLs >= -0.32 &&
+              measure(cand, reqLs) <= maxPx - 0.5 * pxPerPt
+            ) {
+              cur = cand;
+            } else if (cur.trim()) {
+              const m = cur.match(/^([\s\S]*?)(\s*)$/);
+              const lineStr = m[1];
+              const sepAfter = m[2];
+              visualLines.push({
+                text: lineStr,
+                sepAfter,
+                isDocFirstLine: globalLineIdx === 0,
+                hasLeadingSpace: /^\s+/.test(lineStr)
+              });
+              globalLineIdx++;
+              isFirstLineOfPara = false;
+              cur = tk;
             } else {
-              // Single token wider than entire line: force put
               cur = cand;
             }
           }
         }
-      }
-      if (cur.trim()) {
-        lines.push(cur.replace(/\s+$/, ''));
-      }
 
-      const htmlParts = lines.map((lineText, idx) => {
-        const isLast = (idx === lines.length - 1);
-        if (isLast) {
-          return `<span style="letter-spacing:0pt">${escapeHtml(lineText)}</span>`;
+        if (cur) {
+          visualLines.push({
+            text: cur,
+            sepAfter: null,
+            isDocFirstLine: globalLineIdx === 0,
+            hasLeadingSpace: /^\s+/.test(cur)
+          });
+          globalLineIdx++;
         }
-        const maxPx = (idx === 0) ? line1MaxPx : lineMaxPx;
-        const natPx = measure(lineText, 0);
-        const gapPt = (maxPx - natPx) / pxPerPt;
-        const baseChars = Math.max(2, countThaiBaseChars(lineText) - 1);
-        const spaceCount = (lineText.match(/ /g) || []).length;
 
-        let ls = 0;
-        if (gapPt < 0.8) {
-          ls = (gapPt - 1.0) / baseChars;
-        } else if (spaceCount <= 1) {
-          ls = Math.min(0.95, (gapPt - 0.6) / baseChars);
+        const isDocLastPara = (pIdx === paragraphs.length - 1);
+        const vlHtml = visualLines.map((vl, vIdx) => {
+          const isParaLast = (vIdx === visualLines.length - 1);
+          const maxPx = vl.isDocFirstLine ? line1MaxPx : lineMaxPx;
+          const natPx = measure(vl.text, 0);
+
+          let shouldJustify;
+          if (isParaLast && isDocLastPara) {
+            shouldJustify = false;
+          } else if (isParaLast && !isDocLastPara) {
+            shouldJustify = (!vl.hasLeadingSpace && !/ {2,}/.test(vl.text) && natPx >= maxPx * 0.78);
+          } else {
+            shouldJustify = true;
+          }
+
+          let ls = 0;
+          if (shouldJustify) {
+            const gapPt = (maxPx - natPx) / pxPerPt;
+            const baseChars = Math.max(2, countThaiBaseChars(vl.text) - 1);
+            const spaceCount = (vl.text.match(/ /g) || []).length;
+
+            if (gapPt < 0.8) {
+              ls = (gapPt - 1.0) / baseChars;
+            } else if (spaceCount <= 1) {
+              ls = Math.min(0.95, (gapPt - 0.6) / baseChars);
+            } else {
+              ls = Math.min(0.75, (gapPt - 0.6) / baseChars);
+            }
+
+            let tries = 0;
+            while (measure(vl.text, ls) > maxPx - 0.6 * pxPerPt && tries < 20) {
+              ls -= 0.025;
+              tries++;
+            }
+          }
+
+          const spanHtml = `<span class="tj-line" style="letter-spacing:${ls.toFixed(3)}pt">${escapeHtmlPlain(vl.text)}</span>`;
+          const wrapBr = (vl.sepAfter !== null)
+            ? `<br data-auto-wrap="1" data-sep="${escapeAttr(vl.sepAfter)}">`
+            : '';
+          return spanHtml + wrapBr;
+        }).join('');
+
+        paraHtmlParts.push(vlHtml);
+      }
+
+      let finalHtml = paraHtmlParts.join('<br data-hard-break="1">');
+      if (rawText.endsWith('\n')) {
+        finalHtml += '<br data-sentinel="1">';
+      }
+
+      state.mainBodyHTML = finalHtml;
+      paperEl.innerHTML = finalHtml;
+    }
+
+    function updateMainBodyModeUI() {
+      const mode = (state.mainBodyMode === 'manual') ? 'manual' : 'justify';
+      const paperEl = document.querySelector('[data-field="mainBody"]');
+      if (paperEl) {
+        paperEl.classList.toggle('mode-manual', mode === 'manual');
+      }
+      const btnJustify = document.getElementById('btnModeJustify');
+      const btnManual = document.getElementById('btnModeManual');
+      if (btnJustify) btnJustify.classList.toggle('active', mode === 'justify');
+      if (btnManual) btnManual.classList.toggle('active', mode === 'manual');
+      const hint = document.getElementById('mainBodyModeHint');
+      if (hint) {
+        hint.textContent = (mode === 'manual')
+          ? 'โหมดปรับเองอิสระ 100% ปิดการจัดบรรทัดอัตโนมัติ (รวมตอนพิมพ์ PDF) พิมพ์/เคาะ/Enter ตรงไหนอยู่ตรงนั้น'
+          : 'กด Enter ขึ้นบรรทัดใหม่หรือเคาะเว้นวรรคได้ตามใจ ระบบจะจัดขอบขวาให้โดยไม่ดึงคำกลับ';
+      }
+    }
+
+    function setMainBodyMode(mode) {
+      const paperEl = document.querySelector('[data-field="mainBody"]');
+      const rawText = paperEl ? extractEditableText(paperEl) : (state.mainBodyText || '');
+      state.mainBodyMode = (mode === 'manual') ? 'manual' : 'justify';
+      state.mainBodyText = rawText;
+      updateMainBodyModeUI();
+      if (paperEl) {
+        if (state.mainBodyMode === 'manual') {
+          state.mainBodyHTML = plainTextToEditableHTML(rawText);
+          paperEl.innerHTML = state.mainBodyHTML;
         } else {
-          // Fill ~99.8% of the line via Thai Distributed tracking so the next line's first token never pulls up
-          ls = Math.min(0.75, (gapPt - 0.6) / baseChars);
+          applyThaiJustify(rawText);
         }
-
-        // Guard against accidental overflow / wrap of the last word on this line
-        let tries = 0;
-        while (measure(lineText, ls) > maxPx - 0.6 * pxPerPt && tries < 20) {
-          ls -= 0.025;
-          tries++;
-        }
-
-        return `<span style="letter-spacing:${ls.toFixed(3)}pt">${escapeHtml(lineText)}</span>`;
-      });
-
-      state.mainBodyHTML = htmlParts.join(' ');
-      paperEl.innerHTML = state.mainBodyHTML;
+      }
+      const sb = document.querySelector('[data-bind="mainBody"]');
+      if (sb) sb.value = rawText;
+      saveState();
     }
 
     function justifyMainBodyNow() {
@@ -1379,6 +1675,7 @@
           el.textContent = state[key];
         }
       });
+      updateMainBodyModeUI();
       updateIntroUseSpacing();
       renderCheckboxes();
     }
@@ -1387,13 +1684,115 @@
       document.querySelectorAll('[data-bind]').forEach(inp => {
         const key = inp.dataset.bind;
         if (key === 'mainBody') {
-          const tmp = document.createElement('div');
-          tmp.innerHTML = state.mainBodyHTML;
-          inp.value = tmp.textContent;
+          if (typeof state.mainBodyText === 'string') {
+            inp.value = state.mainBodyText;
+          } else {
+            const tmp = document.createElement('div');
+            tmp.innerHTML = state.mainBodyHTML;
+            inp.value = extractEditableText(tmp);
+          }
         } else if (key in state) {
           inp.value = state[key];
         }
       });
+    }
+
+    function hasContentAfterNode(container, targetNode) {
+      let foundTarget = false;
+      let hasContent = false;
+      function walk(node) {
+        if (hasContent) return;
+        if (node === targetNode) {
+          foundTarget = true;
+          return;
+        }
+        if (foundTarget) {
+          if (node.nodeType === Node.TEXT_NODE) {
+            if (node.nodeValue.length > 0) hasContent = true;
+            return;
+          }
+          if (node.nodeType === Node.ELEMENT_NODE) {
+            if (node.tagName === 'BR') {
+              if (!node.dataset || node.dataset.sentinel !== '1') hasContent = true;
+              return;
+            }
+          }
+        }
+        node.childNodes.forEach(walk);
+      }
+      walk(container);
+      return hasContent;
+    }
+
+    function insertHardBreakAtSelection(container) {
+      const sel = window.getSelection();
+      if (!sel || sel.rangeCount === 0) return;
+      const range = sel.getRangeAt(0);
+      if (!container.contains(range.commonAncestorContainer)) return;
+
+      range.deleteContents();
+      const br = document.createElement('br');
+      br.setAttribute('data-hard-break', '1');
+      range.insertNode(br);
+
+      container.querySelectorAll('br[data-sentinel="1"]').forEach(s => s.remove());
+      if (!hasContentAfterNode(container, br)) {
+        const sentinel = document.createElement('br');
+        sentinel.setAttribute('data-sentinel', '1');
+        br.parentNode.insertBefore(sentinel, br.nextSibling);
+      }
+
+      const nextRange = document.createRange();
+      nextRange.setStartAfter(br);
+      nextRange.collapse(true);
+      sel.removeAllRanges();
+      sel.addRange(nextRange);
+
+      container.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+
+    function insertPlainTextAtSelection(container, text) {
+      const sel = window.getSelection();
+      if (!sel || sel.rangeCount === 0) return;
+      const range = sel.getRangeAt(0);
+      if (!container.contains(range.commonAncestorContainer)) return;
+
+      range.deleteContents();
+      const normalized = (text || '').replace(/\r\n/g, '\n').replace(/\r/g, '\n').replace(/\u00a0/g, ' ');
+      const lines = normalized.split('\n');
+      const frag = document.createDocumentFragment();
+      let lastNode = null;
+
+      lines.forEach((line, idx) => {
+        if (idx > 0) {
+          const br = document.createElement('br');
+          br.setAttribute('data-hard-break', '1');
+          frag.appendChild(br);
+          lastNode = br;
+        }
+        if (line.length > 0) {
+          const tn = document.createTextNode(line);
+          frag.appendChild(tn);
+          lastNode = tn;
+        }
+      });
+
+      if (lastNode) {
+        range.insertNode(frag);
+        container.querySelectorAll('br[data-sentinel="1"]').forEach(s => s.remove());
+        if (lastNode.nodeType === Node.ELEMENT_NODE && lastNode.tagName === 'BR' && !hasContentAfterNode(container, lastNode)) {
+          const sentinel = document.createElement('br');
+          sentinel.setAttribute('data-sentinel', '1');
+          lastNode.parentNode.insertBefore(sentinel, lastNode.nextSibling);
+        }
+        const nextRange = document.createRange();
+        nextRange.setStartAfter(lastNode);
+        nextRange.collapse(true);
+        sel.removeAllRanges();
+        sel.addRange(nextRange);
+      }
+
+      container.dispatchEvent(new Event('input', { bubbles: true }));
     }
 
     function bindEvents() {
@@ -1405,12 +1804,13 @@
           const key = el.dataset.field;
           if (key === 'mainBody') {
             state.mainBodyHTML = el.innerHTML;
+            state.mainBodyText = extractEditableText(el);
           } else {
-            state[key] = el.textContent;
+            state[key] = el.textContent.replace(/\u00a0/g, ' ');
           }
           const sb = document.querySelector(`[data-bind="${key}"]`);
           if (sb && document.activeElement !== sb) {
-            sb.value = (key === 'mainBody') ? extractEditableText(el) : el.textContent;
+            sb.value = (key === 'mainBody') ? state.mainBodyText : state[key];
           }
           if (key === 'introUse') {
             updateIntroUseSpacing();
@@ -1424,19 +1824,25 @@
         if (el.dataset.field === 'mainBody') {
           el.addEventListener('paste', (e) => {
             e.preventDefault();
-            const txt = (e.clipboardData || window.clipboardData).getData('text/plain').replace(/\r?\n/g, ' ');
-            document.execCommand('insertText', false, txt);
+            const txt = (e.clipboardData || window.clipboardData).getData('text/plain');
+            insertPlainTextAtSelection(el, txt);
           });
           el.addEventListener('keydown', (e) => {
             if (e.key === 'Enter') {
               e.preventDefault();
-              el.blur();
+              insertHardBreakAtSelection(el);
             }
           });
           el.addEventListener('blur', () => {
-            applyThaiJustify();
+            const curText = extractEditableText(el);
+            state.mainBodyText = curText;
+            if (state.mainBodyMode === 'justify') {
+              applyThaiJustify(curText);
+            } else {
+              state.mainBodyHTML = el.innerHTML;
+            }
             const sb = document.querySelector('[data-bind="mainBody"]');
-            if (sb) sb.value = extractEditableText(el);
+            if (sb) sb.value = curText;
             saveState();
           });
         }
@@ -1445,9 +1851,9 @@
           el.addEventListener('blur', updateIntroUseSpacing);
         }
 
-        if (el.dataset.field === 'supervisorName' || el.dataset.field === 'supervisorSign') {
+        if (el.classList.contains('dot-fill')) {
           el.addEventListener('blur', () => {
-            if (!el.textContent.trim()) {
+            if (el.textContent === '') {
               el.innerHTML = '';
               state[el.dataset.field] = '';
               saveState();
@@ -1472,19 +1878,22 @@
           const key = inp.dataset.bind;
           const paperEl = document.querySelector(`[data-field="${key}"]`);
           if (key === 'mainBody') {
-            const cleanText = inp.value.replace(/\r?\n/g, ' ');
-            state.mainBodyHTML = escapeHtml(cleanText);
+            const rawText = inp.value.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+            state.mainBodyText = rawText;
+            state.mainBodyHTML = plainTextToEditableHTML(rawText);
             if (paperEl) paperEl.innerHTML = state.mainBodyHTML;
             clearTimeout(sbJustifyTimer);
-            sbJustifyTimer = setTimeout(() => {
-              applyThaiJustify(cleanText);
-              saveState();
-            }, 100);
+            if (state.mainBodyMode === 'justify') {
+              sbJustifyTimer = setTimeout(() => {
+                applyThaiJustify(rawText);
+                saveState();
+              }, 180);
+            }
           } else {
             state[key] = inp.value;
             if (paperEl) {
               paperEl.textContent = inp.value;
-              if (!inp.value && (key === 'supervisorName' || key === 'supervisorSign')) paperEl.innerHTML = '';
+              if (!inp.value && paperEl.classList.contains('dot-fill')) paperEl.innerHTML = '';
             }
             if (key === 'introUse') updateIntroUseSpacing();
             if (key === 'applicantName' || key === 'applicantRole') {
@@ -1496,7 +1905,9 @@
       });
 
       window.addEventListener('beforeprint', () => {
-        applyThaiJustify();
+        if (state.mainBodyMode === 'justify') {
+          applyThaiJustify();
+        }
       });
     }
 
@@ -1512,6 +1923,10 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           state = { ...DEFAULTS, ...parsed };
+          state.mainBodyMode = (state.mainBodyMode === 'manual') ? 'manual' : 'justify';
+          if (typeof parsed.mainBodyText !== 'string') {
+            delete state.mainBodyText;
+          }
           lastIsOfficerSelf = isDistrictAgriOfficer(state.applicantName, state.applicantRole);
           // Migrate drafts saved before supervisorRole existed when applicant is not the District Agri Officer
           if (!('supervisorRole' in parsed) && !lastIsOfficerSelf && state.supervisorSign === '-' && !state.supervisorName) {
@@ -1572,6 +1987,10 @@
         try {
           const parsed = JSON.parse(e.target.result);
           state = { ...DEFAULTS, ...parsed };
+          state.mainBodyMode = (state.mainBodyMode === 'manual') ? 'manual' : 'justify';
+          if (typeof parsed.mainBodyText !== 'string') {
+            delete state.mainBodyText;
+          }
           lastIsOfficerSelf = isDistrictAgriOfficer(state.applicantName, state.applicantRole);
           syncPaperFromState();
           runInitialJustify();
@@ -1591,11 +2010,13 @@
     bindEvents();
 
     const runInitialJustify = () => {
+      updateMainBodyModeUI();
+      if (state.mainBodyMode !== 'justify') return;
       const paperEl = document.querySelector('[data-field="mainBody"]');
       if (!paperEl) return;
-      const curText = extractEditableText(paperEl).replace(/\s+/g, ' ').trim();
-      if (curText !== DEFAULT_MAIN_PLAIN) {
-        applyThaiJustify();
+      const curText = extractEditableText(paperEl);
+      if (curText !== DEFAULT_MAIN_RAW) {
+        applyThaiJustify(curText);
         const sb = document.querySelector('[data-bind="mainBody"]');
         if (sb) sb.value = extractEditableText(paperEl);
         saveState();
